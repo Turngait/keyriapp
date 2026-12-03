@@ -1,0 +1,59 @@
+services:
+  keyri_db:
+    image: mysql:9.7.4
+    restart: always
+    volumes: 
+      - ./db/mysql:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    container_name: keyri-db-codon
+    networks:
+      - keyri_net
+
+  keyri_db_users:
+    image: mysql:9.7.4
+    restart: always
+    volumes: 
+      - ./db/mysql_users:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_USERS_ROOT_PASSWORD}
+    container_name: keyri-db-users
+    networks:
+      - keyri_net
+
+  keyri_myadmin_main:
+    image: phpmyadmin/phpmyadmin
+    depends_on:
+      keyri_db:
+        condition: service_started
+    restart: always
+    links: 
+      - keyri_db
+    environment:
+      PMA_HOST: keyri_db
+    ports:
+      - 8086:80
+    container_name: keyri-myadmin-main
+    networks:
+      - keyri_net
+
+  keyri_myadmin_users:
+    image: phpmyadmin/phpmyadmin
+    depends_on:
+      keyri_db_users:
+        condition: service_started
+    restart: always
+    links: 
+      - keyri_db_users
+    environment:
+      PMA_HOST: keyri_db_users
+    ports:
+      - 8087:80
+    container_name: keyri-myadmin-users
+    networks:
+      - keyri_net
+
+
+networks:
+  keyri_net:
+    driver: bridge
