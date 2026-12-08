@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\DTO\AddFieldData;
-use Illuminate\Http\Request;
+use App\DTO\DeleteFieldData;
+use App\DTO\EditFieldData;
 use App\Http\Requests\AddFieldRequest;
+use App\Http\Requests\DeleteFieldRequest;
+use App\Http\Requests\EditFieldRequest;
 use App\Services\FieldsServices;
 
 class FieldController extends Controller
@@ -17,15 +20,19 @@ class FieldController extends Controller
         return $service->createFiled($dto);
     }
 
-    public function edit(Request $request)
+    public function edit(EditFieldRequest $request)
     {
-        $date = $request->all();
-        return ['data' => $date];
+        $date = $request->validated();
+        $dto = EditFieldData::fromArray($date);
+        $service = new FieldsServices();
+        return $service->updateField($dto);
     }
 
-    public function delete(Request $request)
+    public function delete(DeleteFieldRequest $request)
     {
-        $date = $request->all();
-        return ['data' => $date];
+        $date = $request->validated();
+        $dto = DeleteFieldData::fromArray($date);
+        $service = new FieldsServices();
+        return $service->deleteField($dto);
     }
 }
